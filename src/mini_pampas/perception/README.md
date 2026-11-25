@@ -27,13 +27,14 @@ The perception module treats cone detection as a purely spatial 2D clustering pr
 
 ## Structure
 
+```
 perception
 ├── perception
 │   ├── cone_detector.py
 │   └── __init__.py
 └── ros
     └── perception_node.py
-
+```
 ## perception_node and cone_detector
 
 Following standard ROS 2 and Object-Oriented Programming (OOP) practices, core detection algorithms are decoupled from ROS 2 middleware communication.
