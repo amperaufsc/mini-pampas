@@ -10,8 +10,8 @@ import time
 
 move_bindings = {
     'w': (1.0, 0.0),
-    'a': (0.0, -1.0),
-    'd': (0.0, 1.0)
+    'a': (0.0, -0.1),
+    'd': (0.0, 0.1)
 }
 
 def get_key(settings, timeout=0.05):
@@ -54,7 +54,11 @@ def main():
             key = get_key(settings, timeout=0.05)
             now = time.time()
             if key in move_bindings.keys():
-                x, y = move_bindings[key]
+                dx, dy = move_bindings[key]
+                x += dx
+                y += dy
+                x = max(0.0, min(x, 1.0))
+                y = max(-1.0, min(y, 1.0))
                 last_key_time = now
             elif key == '\x03':
                 break
@@ -79,7 +83,6 @@ def main():
         msg.point.z = z
         pub.publish(msg)
         rclpy.shutdown()
-        spinner.join()
         restore_terminal_settings(settings)
 
 if __name__ == '__main__':

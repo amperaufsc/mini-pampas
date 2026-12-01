@@ -58,19 +58,17 @@ class ControlNode(Node):
         angle = math.atan2(y, x)
         return math.degrees(angle)
 
-    def _get_distance(self, x, y):
-        return math.dist((0, 0), (x, y))
-
     def control_callback(self, msg):
         x, y = msg.point.x, msg.point.y
-        speed = float(self.get_parameter('throttle_speed').value)
-        if self._get_distance(x, y) > 0.1:
+        speed, direction = 0.0, 0.0
+        if x > 0.1:
+            speed = float(self.get_parameter('throttle_speed').value)
             self._control.run_forward(speed)
+            direction = self._get_direction(x, y)
+            self._control.set_car_direction(direction)
         else:
             self._control.stop_car()
-            speed = 0.0
-        direction = self._get_direction(x, y)
-        self._control.set_car_direction(direction)
+            self._control.set_car_initial_direction()
 
         self._publish_command(speed, direction)
 
