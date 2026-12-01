@@ -1,6 +1,6 @@
 from gpiozero import AngularServo, Motor
-from control_package.control import SteeringMotor
-from control_package.control import ThrottleMotor
+from control_package.steering_motor import SteeringMotor
+from control_package.throttle_motor import ThrottleMotor
 
 class Control:
     SERVO_ANGLE_MIN = -25

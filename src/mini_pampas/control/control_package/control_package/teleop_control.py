@@ -5,6 +5,8 @@ import termios
 import tty
 import sys
 import threading
+import select
+import time
 
 move_bindings = {
     'w': (1.0, 0.0),
@@ -12,14 +14,18 @@ move_bindings = {
     'd': (0.0, 1.0)
 }
 
-def get_key(settings):
+def get_key(settings, timeout=0.05):
     tty.setraw(sys.stdin.fileno())
-    key = sys.stdin.read(1)
+    rlist, _, _ = select.select([sys.stdin], [], [], timeout)
+    if rlist:
+        key = sys.stdin.read(1)
+    else:
+        key = ''
     termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
     return key
 
 def save_terminal_settings():
-    return termios.tcsetattr(sys.stdin)
+    return termios.tcgetattr(sys.stdin)
 
 def restore_terminal_settings(old_settings):
     termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
@@ -32,32 +38,34 @@ def main():
     node = rclpy.create_node('teleop_control')
     pub = node.create_publisher(PointStamped, '/planning/target_point', 10)
 
-    spinner = threading.Thread(target=rclpy.spin, args=(node,))
+    spinner = threading.Thread(target=rclpy.spin, args=(node,), daemon=True)
     spinner.start()
 
     x = 0.0
     y = 0.0
-    z = 0.0
+
+    last_key_time = 0.0
+    hold_timeout = 0.4
 
     msg = PointStamped()
     
     try:
         while  True:
-            key = get_key(settings)
+            key = get_key(settings, timeout=0.05)
+            now = time.time()
             if key in move_bindings.keys():
-                x = move_bindings[key][0]
-                y = move_bindings[key][1]
-                z = 0.0
+                x, y = move_bindings[key]
+                last_key_time = now
+            elif key == '\x03':
+                break
             else:
-                x = 0.0
-                y = 0.0
-                z = 0.0
-                if (key == '\x03'):
-                    break
+                if(now-last_key_time)>hold_timeout:
+                    x = 0.0
+                    y = 0.0
 
             msg.point.x = x
             msg.point.y = y
-            msg.point.z = z
+            msg.point.z = 0.0
 
             pub.publish(msg)
     except Exception as e:

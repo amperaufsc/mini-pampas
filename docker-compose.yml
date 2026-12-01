@@ -8,6 +8,7 @@ services:
     container_name: mini-pampas
     stdin_open: true
     tty: true
+    privileged: true
 
     build:
       context: .
