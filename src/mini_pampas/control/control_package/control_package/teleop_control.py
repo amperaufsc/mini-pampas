@@ -1,5 +1,4 @@
 import rclpy
-from rclpy.node import Node
 from geometry_msgs.msg import PointStamped
 import termios
 import tty
@@ -7,12 +6,6 @@ import sys
 import threading
 import select
 import time
-
-move_bindings = {
-    'w': (1.0, 0.0),
-    'a': (0.0, -0.1),
-    'd': (0.0, 0.1)
-}
 
 def get_key(settings, timeout=0.05):
     tty.setraw(sys.stdin.fileno())
@@ -24,15 +17,8 @@ def get_key(settings, timeout=0.05):
     termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
     return key
 
-def save_terminal_settings():
-    return termios.tcgetattr(sys.stdin)
-
-def restore_terminal_settings(old_settings):
-    termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
-
 def main():
-    settings = save_terminal_settings()
-
+    settings = termios.tcgetattr(sys.stdin)
     rclpy.init()
     
     node = rclpy.create_node('teleop_control')
@@ -44,46 +30,51 @@ def main():
     x = 0.0
     y = 0.0
 
-    last_key_time = 0.0
-    hold_timeout = 0.4
+    last_y_time = 0.0
+    hold_timeout_y = 0.35  # Tempo para o volante voltar ao centro ao soltar A/D
 
     msg = PointStamped()
-    
+    print("W: andar | S: parar | Segure A/D: virar | Ctrl+C: sair")
+
     try:
-        while  True:
+        while rclpy.ok():
             key = get_key(settings, timeout=0.05)
             now = time.time()
-            if key in move_bindings.keys():
-                dx, dy = move_bindings[key]
-                x += dx
-                y += dy
-                x = max(0.0, min(x, 1.0))
-                y = max(-1.0, min(y, 1.0))
-                last_key_time = now
-            elif key == '\x03':
-                break
-            else:
-                if(now-last_key_time)>hold_timeout:
-                    x = 0.0
-                    y = 0.0
 
+            if key == 'w':
+                x = 1.0
+            elif key == 's':
+                x = 0.0
+                y = 0.0
+            elif key == 'a':
+                y = max(-1.0, y - 0.1)
+                last_y_time = now
+            elif key == 'd':
+                y = min(1.0, y + 0.1)
+                last_y_time = now
+            elif key == '\x03':  # Ctrl+C
+                break
+
+            # Se soltou A ou D, apenas Y volta para 0.0; X mantém o estado atual
+            if (now - last_y_time) > hold_timeout_y:
+                y = 0.0
+
+            msg.header.stamp = node.get_clock().now().to_msg()
             msg.point.x = x
             msg.point.y = y
             msg.point.z = 0.0
-
             pub.publish(msg)
+
     except Exception as e:
         print(e)
     finally:
-        x = 0.0
-        y = 0.0
-        z = 0.0
-        msg.point.x = x
-        msg.point.y = y
-        msg.point.z = z
+        msg.header.stamp = node.get_clock().now().to_msg()
+        msg.point.x = 0.0
+        msg.point.y = 0.0
+        msg.point.z = 0.0
         pub.publish(msg)
         rclpy.shutdown()
-        restore_terminal_settings(settings)
+        termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
 
 if __name__ == '__main__':
     main()
