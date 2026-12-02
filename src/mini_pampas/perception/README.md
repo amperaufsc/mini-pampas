@@ -59,7 +59,7 @@ Following standard ROS 2 and Object-Oriented Programming (OOP) practices, core d
 ## Running
 
 - Build the workspace:
-    colcon build --packages-select perception
+    colcon build --packages-select perception mini_pampas
     source install/setup.bash
 
 - Run the node: 
