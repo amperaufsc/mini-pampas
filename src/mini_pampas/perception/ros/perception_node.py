@@ -43,7 +43,7 @@ class PerceptionNode(Node):
         self.declare_parameter('max_range', 1.50)
         self.declare_parameter('min_angle', -math.pi)   # Avoid clipping cones near -pi/2 boundary
         self.declare_parameter('max_angle', math.pi)
-        self.declare_parameter('cluster_thresh', 0.08)
+        self.declare_parameter('cluster_thresh', 0.12)
         self.declare_parameter('min_cluster_pts', 2)
         self.declare_parameter('max_cluster_pts', 60)   # High beam density at close range
         self.declare_parameter('max_cone_width', 0.20)

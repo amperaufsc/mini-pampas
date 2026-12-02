@@ -25,11 +25,11 @@ def generate_launch_description():
     perception = ExecuteProcess(
         cmd=[
             '/usr/bin/python3',
-            '/mini_pampas/src/mini_pampas/perception/ros/perceptionNode.py',
+            '/mini_pampas/src/mini_pampas/perception/ros/perception_node.py',
             '--ros-args',
-            '-p', 'min_range:=0.15',
+            '-p', 'min_range:=0.10',
             '-p', 'max_range:=1.0',
-            '-p', 'cluster_thresh:=0.20',
+            '-p', 'cluster_thresh:=0.08',
             '-p', 'max_cone_width:=0.20',
         ],
         output='screen',
