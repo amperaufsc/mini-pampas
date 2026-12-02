@@ -9,10 +9,14 @@ Using these coordinates, it determines a path through the track by calculating s
 
 The planned path is then sent to the Control system, which is responsible for controlling the car's movement along the trajectory.
 
+<<<<<<< Updated upstream
 
 ## 3. Comparison Between Algorithms
 
 ### 3.2 Delaunay Triangulation
+=======
+ ## 3. Delaunay Triangulation
+>>>>>>> Stashed changes
 
 **Faces:** Triangular regions formed by edges.
 
@@ -39,12 +43,20 @@ A triangulation of a set of points is formed by connecting the points so that al
 
 Delaunay triangulation is a special type of triangulation that connects points to form triangles in such a way that no point lies inside the circumcircle of any triangle.
 #### Strengths
+<<<<<<< Updated upstream
 This method tends to produce better-shaped triangles by maximizing the minimum angle and avoiding long, skinny triangles when possible. However, it can still produce skinny triangles in some cases.
 #### Weaknesses
 It is harder to implement, requires more complex calculations, and may still produce skinny triangles, especially near the outer boundary.
 #### Application to Autonomous Driving
 In an autonomous racing car, the detected cones can be represented as points.
 
+=======
+This method tends to produce better-shaped triangles by maximizing the minimum angle and avoiding long, skinny triangles when possible. 
+#### Weaknesses
+It is harder to implement, requires more complex calculations, and may still produce skinny triangles, especially near the outer boundary.
+#### Application to mini-pampas
+In the track , Delauney the detected cones can be represented as points.
+>>>>>>> Stashed changes
 Delaunay triangulation can connect these points to form triangles. The algorithm can then be combined with other methods to identify connections between cones on opposite sides of the track.
 
 The midpoints of suitable cone pairs can be used to generate a path through the track.
@@ -79,6 +91,7 @@ The calculated midpoints must also be ordered and validated
 before generating a continuous trajectory.
 
 
+<<<<<<< Updated upstream
 
 ### 3.4 Algorithm 
 
@@ -99,6 +112,22 @@ Possible criteria to investigate include cone spacing,
 track continuity, and the removal of invalid connections.
 
 ### 5.1 Initial Implementation Plan
+=======
+## 4. Conclusion
+Although several complex geometric algorithms can be used for path planning, Delaunay Triangulation is the most widely adopted approach due to its inherent understanding of spatial proximity without requiring manual parameter tuning.
+
+Other common algorithms fail to generalize across different track geometries:
+
+Distance-Based Clustering (Fixed Radius): Connects every point within a predefined radius, which often generates excessive, redundant connections in narrow sections or leaves gaps in wider tracks.
+
+Nearest Neighbor: Always connects a point to its closest adjacent neighbor, frequently linking cones along the same track boundary rather than bridging the left and right sides of the track.
+
+By contrast, the geometric properties of a triangle make it ideal for spatial mapping: it is the smallest indivisible geometric primitive capable of tessellating a 2D planar surface while establishing a direct relationship between distance, direction, and free navigable area. By maximizing the minimum internal angles, Delaunay triangulation naturally connects opposite boundaries across the empty track space.
+
+Note: While the Mini-Pampas is an autonomous test platform rather than a high-speed race car, this triangulation pipeline is scale-invariant and designed to transfer directly to full-scale autonomous racing architectures.
+
+## 5.1 Initial Implementation Plan 
+>>>>>>> Stashed changes
 
 The initial implementation will use fictitious cone coordinates to simulate data received from the Perception system.
 
@@ -113,6 +142,9 @@ The initial tests will be performed in Python. Integration with ROS 2 will be in
 ## 6. References
 
 - [Delaunay Triangulation](https://ianthehenry.com/posts/delaunay/)
+<<<<<<< Updated upstream
 - [Wiley — Research Article](https://onlinelibrary.wiley.com/doi/10.1155/2021/8881684)
 - [NetworkX — Documentation](https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.weighted.dijkstra_path.html)
+=======
+>>>>>>> Stashed changes
 - [MathWorks — Formula Student Driverless](https://blogs.mathworks.com/student-lounge/2022/10/03/path-planning-for-formula-student-driverless-cars-using-delaunay-triangulation/)
