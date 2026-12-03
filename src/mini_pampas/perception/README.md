@@ -99,3 +99,15 @@ ros2 launch /mini_pampas/src/mini_pampas/bringup/bringup_launch.py
 ros2 topic hz /scan
 ros2 topic echo /perception/cones
 ```
+
+## Validation & Visualization
+
+Benchtop validation test with the RPLIDAR A1M8 surrounded by four track cones (two blue, two yellow) and the corresponding real-time cone pose detections (`/perception/cones`) visualized in Foxglove Studio:
+
+**Benchtop Test Setup**
+
+<img src="images/benchtop_cone_test_setup.jpg" alt="Benchtop Cone Detection Setup" width="70%" heigth="70%"/>
+
+**Foxglove Studio 3D Detections**
+
+<img src="images/foxglove_cone_detections.png" alt="Foxglove Studio Cone Detections" width="70%" heigth="70%"/>
