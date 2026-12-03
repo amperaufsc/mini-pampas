@@ -89,7 +89,7 @@ source /mini_pampas/install/setup.bash
 Export the `perception` package path so `perception_node.py` can import `ConeDetector`, then run `bringup_launch.py`:
 
 ```bash
-export PYTHONPATH="/mini_pampas/src/mini_pampas/perception:\${PYTHONPATH}"
+export PYTHONPATH="/mini_pampas/src/mini_pampas/perception:${PYTHONPATH}"
 ros2 launch /mini_pampas/src/mini_pampas/bringup/bringup_launch.py
 ```
 
