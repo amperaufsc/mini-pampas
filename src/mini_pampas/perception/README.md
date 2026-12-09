@@ -100,7 +100,7 @@ ros2 topic hz /scan
 ros2 topic echo /perception/cones
 ```
 
-## Validation & Visualization
+## 5. Validation & Visualization
 
 Benchtop validation test with the RPLIDAR A1M8 surrounded by four track cones (two blue, two yellow) and the corresponding real-time cone pose detections (`/perception/cones`) visualized in Foxglove Studio:
 
@@ -111,3 +111,10 @@ Benchtop validation test with the RPLIDAR A1M8 surrounded by four track cones (t
 **Foxglove Studio 3D Detections**
 
 <img src="images/foxglove_cone_detections.png" alt="Foxglove Studio Cone Detections" width="70%" heigth="70%"/>
+
+## Extra Notes
+
+As this project will be set aside for the time being and this will be the final version of the code section for perception, I'll add a few pointers here:
+- The coordinates of the cones in the PoseArray message are not inverted when published, meaning the perception node already solves that problem by using the ```Inverted: True``` parameter; 
+- Because perception node is stateless, every new message in ```/perception/cones``` could change the `poses[0]` index in case a cone gets in or out of the FOV.
+- Lastly, the X coordinate points straight forward, Y points to the left of the LiDAR ( +y to the left and -y to the right) and Z is fixed at `0.0` in the code.
